@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Niveles de Llenado</title>
+    <meta http-equiv="refresh" content="5"> <!-- Se actualiza cada 5 segundos -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #222;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+        h1 {
+            color: #0078D7;
+        }
+        .contenedor {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .tacho {
+            width: 200px;
+            height: 300px;
+            border: 3px solid #0078D7;
+            border-radius: 15px;
+            background: linear-gradient(to top, #0078D7 0%, #f8fafc 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .nivel {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background-color: #0078D7;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            transition: height 0.5s ease;
+        }
+        .etiqueta {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .valor {
+            font-size: 22px;
+            color: #0078D7;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 Niveles de Llenado (Altura 35 cm)</h1>
+
+    <div class="contenedor">
+        <div>
+            <div class="tacho" id="tacho-papel">
+                <div class="nivel" id="nivel-papel" style="height: 0%;">0%</div>
+            </div>
+            <div class="etiqueta">Papel</div>
+            <div class="valor" id="valor-papel">0%</div>
+        </div>
+
+        <div>
+            <div class="tacho" id="tacho-carton">
+                <div class="nivel" id="nivel-carton" style="height: 0%;">0%</div>
+            </div>
+            <div class="etiqueta">Cartón</div>
+            <div class="valor" id="valor-carton">0%</div>
+        </div>
+
+        <div>
+            <div class="tacho" id="tacho-plastico">
+                <div class="nivel" id="nivel-plastico" style="height: 0%;">0%</div>
+            </div>
+            <div class="etiqueta">Plástico</div>
+            <div class="valor" id="valor-plastico">0%</div>
+        </div>
+    </div>
+
+    <script>
+        async function actualizarNiveles() {
+            try {
+                const response = await fetch('/niveles');
+                const data = await response.json();
+
+                const alturaMax = 35.0; // Altura del tacho en cm
+
+                // Calcular porcentaje de llenado = (alturaMax - distancia) / alturaMax * 100
+                const papelPct = Math.max(0, Math.min(100, ((alturaMax - data.papel) / alturaMax) * 100));
+                const cartonPct = Math.max(0, Math.min(100, ((alturaMax - data.carton) / alturaMax) * 100));
+                const plasticoPct = Math.max(0, Math.min(100, ((alturaMax - data.plastico) / alturaMax) * 100));
+
+                actualizarUI("papel", papelPct);
+                actualizarUI("carton", cartonPct);
+                actualizarUI("plastico", plasticoPct);
+
+            } catch (err) {
+                console.error("Error al actualizar niveles:", err);
+            }
+        }
+
+        function actualizarUI(tipo, porcentaje) {
+            const nivel = document.getElementById(`nivel-${tipo}`);
+            const valor = document.getElementById(`valor-${tipo}`);
+
+            nivel.style.height = `${porcentaje}%`;
+            nivel.textContent = `${porcentaje.toFixed(0)}%`;
+            valor.textContent = `${porcentaje.toFixed(0)}%`;
+
+            // Cambiar color si está lleno
+            if (porcentaje > 80) {
+                nivel.style.backgroundColor = "#e63946"; // rojo
+            } else if (porcentaje > 50) {
+                nivel.style.backgroundColor = "#f4a261"; // naranja
+            } else {
+                nivel.style.backgroundColor = "#0078D7"; // azul
+            }
+        }
+
+        setInterval(actualizarNiveles, 1000); // Actualiza cada 5 seg
+        actualizarNiveles();
+    </script>
+</body>
+</html>

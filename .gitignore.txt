@@ -1,0 +1,19 @@
+# Carpetas que no deben subirse
+.vscode/
+__pycache__/
+*.pyc
+.env/
+venv/
+instance/
+
+# Archivos grandes o de modelo
+*.keras
+*.h5
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
